@@ -1,0 +1,116 @@
+{
+  "manifestVersion": 1,
+  "projectRoot": "D:\\Get_Together",
+  "verified": {
+    "sourceFilesExist": true,
+    "imageDecoder": "Windows GDI+",
+    "checkedOn": "2026-12-03"
+  },
+  "batchLogos": [
+    {
+      "id": "eniac_01",
+      "showName": "ENIAC 01",
+      "source": {
+        "filename": "Eniac_01.png",
+        "absolutePath": "D:\\Get_Together\\Eniac_01.png",
+        "format": "PNG",
+        "width": 747,
+        "height": 855,
+        "sourceAlpha": true,
+        "background": "transparent"
+      },
+      "workingCopy": {
+        "filename": "ENIAC_01_master.png",
+        "absolutePath": "D:\\Get_Together\\assets\\processed\\opening\\ENIAC_01_master.png",
+        "webPath": "/assets/processed/opening/ENIAC_01_master.png",
+        "format": "PNG",
+        "width": 1024,
+        "height": 1024,
+        "background": "transparent"
+      }
+    },
+    {
+      "id": "algorion_02",
+      "showName": "ALGORION 02",
+      "source": {
+        "filename": "Algorion_02.png",
+        "absolutePath": "D:\\Get_Together\\Algorion_02.png",
+        "format": "PNG",
+        "width": 6250,
+        "height": 6250,
+        "sourceAlpha": false,
+        "background": "opaque black"
+      },
+      "workingCopy": {
+        "filename": "ALGORION_02_master.png",
+        "absolutePath": "D:\\Get_Together\\assets\\processed\\opening\\ALGORION_02_master.png",
+        "webPath": "/assets/processed/opening/ALGORION_02_master.png",
+        "format": "PNG",
+        "width": 1024,
+        "height": 1024,
+        "background": "transparent"
+      }
+    },
+    {
+      "id": "digitron_03",
+      "showName": "DIGITRON 03",
+      "source": {
+        "filename": "Digitron_03.png",
+        "absolutePath": "D:\\Get_Together\\Digitron_03.png",
+        "format": "PNG",
+        "width": 1254,
+        "height": 1254,
+        "sourceAlpha": false,
+        "background": "opaque black"
+      },
+      "workingCopy": {
+        "filename": "DIGITRON_03_FINAL.png",
+        "absolutePath": "D:\\Get_Together\\assets\\processed\\opening\\DIGITRON_03_FINAL.png",
+        "webPath": "/assets/processed/opening/DIGITRON_03_FINAL.png",
+        "format": "PNG",
+        "width": 1024,
+        "height": 1024,
+        "background": "transparent"
+      }
+    }
+  ],
+  "finalArtwork": {
+    "id": "cse_sync_symbol",
+    "showName": "CSE SYNC approved symbol",
+    "source": {
+      "filename": "CSE_SYNC_Symbol.png",
+      "absolutePath": "D:\\Get_Together\\CSE_SYNC_Symbol.png",
+      "webPath": "/CSE_SYNC_Symbol.png",
+      "format": "PNG",
+      "width": 1254,
+      "height": 1254,
+      "sourcePixelFormat": "32-bit ARGB storage; opaque alpha at corners",
+      "background": "opaque near-black",
+      "embeddedIccProfile": false,
+      "visualContent": [
+        "three smiling CSE students",
+        "PrSTU university building and identity",
+        "musical stage, speakers, and cheering audience",
+        "fireworks and music symbols",
+        "multicolour neon drone-dot artwork"
+      ]
+    },
+    "particleBackgroundRule": {
+      "mode": "near-black coverage extraction",
+      "maxChannelCutoff": 2,
+      "minimumCoverage": 3,
+      "preserveLowGlowAboveCutoff": true,
+      "compositeBackground": "black"
+    },
+    "workingCopy": {
+      "filename": "cse_sync_symbol_drone.png",
+      "absolutePath": "D:\\Get_Together\\assets\\processed\\cse_sync_symbol_drone.png",
+      "webPath": "/assets/processed/cse_sync_symbol_drone.png",
+      "format": "PNG",
+      "width": 1254,
+      "height": 1254,
+      "useInShow": false,
+      "note": "Step 1 transparent working copy retained unchanged; the show samples the locked root source path above."
+    }
+  }
+}

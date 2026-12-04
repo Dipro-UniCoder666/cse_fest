@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#030304">
+  <meta name="description" content="PrSTU CSE SYNC — a celebration of connection and togetherness, told through a cinematic drone show.">
+  <title>PrSTU CSE Fest</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main id="show" aria-label="PrSTU CSE SYNC cinematic drone show">
+    <canvas id="sky" aria-hidden="true"></canvas>
+    <div class="vignette" aria-hidden="true"></div>
+    <section class="final-copy" id="final-copy" aria-labelledby="event-title" aria-hidden="true">
+      <p class="eyebrow">PRESENTING A NIGHT TO REMEMBER</p>
+      <h1 id="event-title"><span>PrSTU</span> <b>CSE SYNC</b></h1>
+      <p class="tagline">EVERY CONNECTION CREATES A MEMORY.</p>
+      <p class="subtitle">A celebration of connection and togetherness.</p>
+      <span class="copy-rule" aria-hidden="true"></span>
+    </section>
+
+    <div class="control-bar" aria-label="Show controls">
+      <span class="show-state" id="show-state" aria-live="polite">THE SHOW IS BEGINNING</span>
+      <div class="controls">
+        <button id="pause-button" type="button" aria-label="Pause show" title="Pause / resume">
+          <svg class="pause-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4.5h2.5v11H6zM11.5 4.5H14v11h-2.5z"/></svg>
+          <svg class="play-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4.2v11.6L15 10 6 4.2z"/></svg>
+        </button>
+        <button id="replay-button" type="button" aria-label="Replay show" title="Replay show">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 8A6 6 0 1 1 4 11.8M4.5 4.5V8H8"/></svg>
+        </button>
+        <button id="fullscreen-button" type="button" aria-label="Enter fullscreen" title="Fullscreen">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 3.8H3.8V7M13 3.8h3.2V7M16.2 13v3.2H13M7 16.2H3.8V13"/></svg>
+        </button>
+      </div>
+    </div>
+    <p class="loading-note" id="loading-note">PREPARING THE SKY</p>
+    <noscript>This show needs JavaScript enabled to form its drone-particle scenes.</noscript>
+  </main>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
