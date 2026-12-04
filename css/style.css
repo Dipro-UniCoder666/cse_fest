@@ -99,6 +99,13 @@ noscript { position: absolute; z-index: 5; inset: auto 20px 20px; color: white; 
   .controls button { width: 34px; height: 34px; }
 }
 
+@media (max-width: 600px) and (orientation: portrait) {
+  .final-copy {
+    top: calc(max(16px, 1.5vh) + min(57vh, 96vw) + clamp(30px, 4.5vh, 50px));
+    bottom: auto;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .final-copy, .control-bar { transition-duration: .01ms; }
 }
