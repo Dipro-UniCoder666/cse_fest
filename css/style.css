@@ -59,6 +59,8 @@ body.finale .final-copy { opacity: 1; visibility: visible; transform: translateY
 .final-copy h1 b { color: #fff; font-weight: 800; }
 .tagline { margin: 14px 0 0; color: #e7d8bc; font-size: clamp(10px, 1.18vw, 15px); font-weight: 500; letter-spacing: .19em; }
 .subtitle { margin: 8px 0 0; color: rgba(255,255,255,.62); font-size: clamp(11px, 1.1vw, 14px); letter-spacing: .025em; }
+.event-date { margin: 5px 0 0; color: rgba(237,196,120,.72); font-size: 10px; font-weight: 500; letter-spacing: .08em; }
+.event-date sup { font-size: .72em; line-height: 0; vertical-align: super; }
 .copy-rule { width: 34px; height: 1px; margin-top: 20px; background: linear-gradient(90deg, transparent, var(--gold-soft), transparent); }
 
 .control-bar {
@@ -94,6 +96,7 @@ noscript { position: absolute; z-index: 5; inset: auto 20px 20px; color: white; 
   .final-copy h1 { font-size: clamp(27px, 7.4vw, 37px); }
   .tagline { max-width: 360px; margin-top: 12px; font-size: clamp(9px, 2.7vw, 11px); letter-spacing: .12em; }
   .subtitle { font-size: 11px; }
+  .event-date { font-size: 9px; }
   .copy-rule { margin-top: 14px; }
   .controls { gap: 6px; }
   .controls button { width: 34px; height: 34px; }

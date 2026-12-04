@@ -3,6 +3,8 @@ import { drawCloud, drawCore, drawStableCloud, drawCseFinalAtmosphere } from './
 
 const TAU = Math.PI * 2;
 const openingLogoOpacity = .72;
+const openingLogoStagger = .35;
+const openingLogoFade = .55;
 
 export const SCENES = Object.freeze({
   black:[0,0], logos:[0,3.25], converge:[3.25,4.75], portal:[4.75,6.75], reveal:[6.75,10.25], burst:[10.25,11.25], finale:[11.25,15.25], finalHold:[15.25,Infinity]
@@ -67,12 +69,15 @@ function openingImageDrawBox(box,image,index){
   return {cx:box.cx,cy:box.cy-(index===2?box.h*.02:0),w:image.naturalWidth*scale,h:image.naturalHeight*scale};
 }
 
+function openingLogoReveal(index,seconds){
+  return unit((seconds-index*openingLogoStagger)/openingLogoFade);
+}
+
 function drawOpeningImages(ctx,assets,seconds,imageOpacity=1){
   if(!assets.openingImages||!assets.logoBoxes)return;
-  const revealStarts=[0,.45,.9];
   assets.openingImages.forEach((image,index)=>{
     if(index===2)return;
-    const reveal=seconds>=2.35?1:unit((seconds-revealStarts[index])/.55);
+    const reveal=openingLogoReveal(index,seconds);
     if(reveal<=0)return;
     const box=assets.logoBoxes[index];
     const drawn=openingImageDrawBox(box,image,index);
@@ -89,7 +94,7 @@ function drawOpeningImages(ctx,assets,seconds,imageOpacity=1){
 function drawDigitronImage(assets,seconds,imageOpacity=1){
   const element=document.querySelector('#digitron-opening');
   if(!element||!assets.openingImages||!assets.logoBoxes)return;
-  const reveal=seconds>=1.25?1:unit((seconds-.9)/.35);
+  const reveal=openingLogoReveal(2,seconds);
   if(reveal<=0||imageOpacity<=0){
     element.style.display='none';
     return;
