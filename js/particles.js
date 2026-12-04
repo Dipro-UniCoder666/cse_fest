@@ -2,17 +2,16 @@ const TAU = Math.PI * 2;
 
 export function drawCloud(ctx, cloud, { time = 0, opacity = 1, radius = 1.4, glow = .13, twinkle = .12 } = {}) {
   const n = cloud.count;
+  const fixed = cloud.stablePoints === true;
   ctx.globalCompositeOperation = 'lighter';
   for (let i = 0; i < n; i++) {
-    const fixed = cloud.stablePoints === true;
     const breathe = fixed ? 1 : 1 - twinkle + twinkle * (.5 + .5 * Math.sin(time * .0018 + cloud.phase[i]));
     const a = Math.max(0, Math.min(1, cloud.drawA[i] * cloud.alpha[i] * opacity * breathe));
     if (a < .004) continue;
     const drift = cloud.amplitude[i];
     const x = fixed ? cloud.drawX[i] : cloud.drawX[i] + Math.sin(time * .00065 + cloud.phase[i]) * drift;
     const y = fixed ? cloud.drawY[i] : cloud.drawY[i] + Math.cos(time * .00078 + cloud.phase[i] * 1.17) * drift;
-    const color = `rgb(${cloud.r[i]},${cloud.g[i]},${cloud.b[i]})`;
-    ctx.fillStyle = color;
+    ctx.fillStyle = cloud.colorStyles[i];
     ctx.globalAlpha = a * glow * (fixed ? .55 : 1);
     const pointScale=cloud.drawScale?.[i]||1;
     ctx.beginPath(); ctx.arc(x, y, radius * pointScale * (fixed ? 1.65 : 2.25), 0, Math.PI * 2); ctx.fill();
@@ -45,7 +44,7 @@ export function drawStableCloud(ctx, image, box, opacity = 1) {
 export function drawCseFinalAtmosphere(ctx, cloud, box, time, opacity=1) {
   if(!cloud||!cloud.finalDetails)return;
   const xAt=x=>box.cx+x*box.w,yAt=y=>box.cy+y*box.h;
-  ctx.save();ctx.globalCompositeOperation='lighter';
+  ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=1;
 
   drawBuildingText(ctx,cloud,cloud.finalDetails.buildingText,xAt,yAt,time,opacity);
 
@@ -56,17 +55,17 @@ export function drawCseFinalAtmosphere(ctx, cloud, box, time, opacity=1) {
   for(const i of cloud.finalDetails.building){
     const x=cloud.x[i],y=cloud.y[i];
     const a=cloud.alpha[i]*.44*opacity;
-    ctx.fillStyle=`rgba(${cloud.r[i]},${cloud.g[i]},${cloud.b[i]},${a})`;
+    ctx.fillStyle=cloud.colorStyles[i];ctx.globalAlpha=a;
     ctx.beginPath();ctx.arc(xAt(x),yAt(y),1.15,0,TAU);ctx.fill();
   }
 
   ctx.save();ctx.globalCompositeOperation='source-over';
   for(const i of cloud.finalDetails.centreHeadPoints){
     const x=cloud.x[i],y=cloud.y[i],a=cloud.alpha[i]*.28*opacity;
-    ctx.fillStyle=`rgba(${cloud.r[i]},${cloud.g[i]},${cloud.b[i]},${a})`;
+    ctx.fillStyle=cloud.colorStyles[i];ctx.globalAlpha=a;
     ctx.beginPath();ctx.arc(xAt(x),yAt(y),.95,0,TAU);ctx.fill();
   }
-  ctx.restore();
+  ctx.restore();ctx.globalAlpha=1;
 
   // Deterministic, source-coloured pin flashes give the full formation a soft
   // party shimmer without animating or altering its individual source details.
@@ -75,7 +74,7 @@ export function drawCseFinalAtmosphere(ctx, cloud, box, time, opacity=1) {
     const headScale=cloud.finalDetails.centreHeadMask[i] ? .42 : 1;
     const flash=Math.pow(shimmer,7)*.62*headScale*opacity;
     if(flash<.06)continue;
-    ctx.fillStyle=`rgba(${cloud.r[i]},${cloud.g[i]},${cloud.b[i]},${flash})`;
+    ctx.fillStyle=cloud.colorStyles[i];ctx.globalAlpha=flash;
     ctx.beginPath();ctx.arc(xAt(cloud.x[i]),yAt(cloud.y[i]),1.25,0,TAU);ctx.fill();
   }
 
@@ -84,8 +83,8 @@ export function drawCseFinalAtmosphere(ctx, cloud, box, time, opacity=1) {
 
   // Brightness waves travel over the approved radial points in alternating
   // bursts. They follow the source rays exactly, so no detached sparks appear.
-  drawFireworkWave(ctx,cloud,cloud.finalDetails.leftFirework,-.305,-.365,xAt,yAt,time,0,opacity);
-  drawFireworkWave(ctx,cloud,cloud.finalDetails.rightFirework,.335,-.345,xAt,yAt,time,1.2,opacity);
+  drawFireworkWave(ctx,cloud,cloud.finalDetails.leftFirework,cloud.finalDetails.leftFireworkRadius,xAt,yAt,time,0,opacity);
+  drawFireworkWave(ctx,cloud,cloud.finalDetails.rightFirework,cloud.finalDetails.rightFireworkRadius,xAt,yAt,time,1.2,opacity);
   ctx.restore();
 }
 
@@ -94,12 +93,11 @@ function drawBuildingText(ctx,cloud,points,xAt,yAt,time,opacity){
   for(const i of points){
     const pulse=time>0?.5+.5*Math.sin(time*3.1+cloud.phase[i]):.88;
     const x=xAt(cloud.x[i]),y=yAt(cloud.y[i]);
-    ctx.globalCompositeOperation='source-over';
-    ctx.fillStyle=`rgba(${cloud.r[i]},${cloud.g[i]},${cloud.b[i]},${cloud.alpha[i]*opacity*(.006+.018*Math.pow(pulse,4))})`;
+    ctx.globalCompositeOperation='source-over';ctx.fillStyle=cloud.colorStyles[i];
+    ctx.globalAlpha=cloud.alpha[i]*opacity*(.006+.018*Math.pow(pulse,4));
     ctx.beginPath();ctx.arc(x,y,.4,0,TAU);ctx.fill();
-    ctx.globalCompositeOperation='source-over';
     const coreAlpha=Math.min(1,cloud.alpha[i]*opacity*(.92+.08*pulse)*1.1);
-    ctx.fillStyle=`rgba(${cloud.r[i]},${cloud.g[i]},${cloud.b[i]},${coreAlpha})`;
+    ctx.globalAlpha=coreAlpha;
     ctx.beginPath();ctx.arc(x,y,.42,0,TAU);ctx.fill();
   }
   ctx.restore();
@@ -115,26 +113,25 @@ function drawMusicNotes(ctx,cloud,xAt,yAt,opacity,time){
     const level=time>0 ? .72+.28*Math.pow(Math.max(0,blink),2) : .86;
     for(const i of points){
       const a=cloud.alpha[i]*opacity*level,x=xAt(cloud.x[i]),y=yAt(cloud.y[i]);
-      ctx.fillStyle=`rgba(${cloud.r[i]},${cloud.g[i]},${cloud.b[i]},${a})`;
+      ctx.fillStyle=cloud.colorStyles[i];ctx.globalAlpha=a;
       ctx.beginPath();ctx.arc(x,y,.72,0,TAU);ctx.fill();
     }
   }
   ctx.restore();
 }
 
-function drawFireworkWave(ctx,cloud,points,cx,cy,xAt,yAt,time,offset,opacity){
+function drawFireworkWave(ctx,cloud,points,radii,xAt,yAt,time,offset,opacity){
   const beat=(time+offset)%2.4;
   if(beat>=1.3)return;
   const front=.04+.91*(beat/1.3),envelope=Math.sin(Math.PI*beat/1.3);
-  for(const i of points){
-    const dx=(cloud.x[i]-cx)/.145,dy=(cloud.y[i]-cy)/.155;
-    const radius=Math.hypot(dx,dy),distance=Math.abs(radius-front);
+  for(let j=0;j<points.length;j++){
+    const i=points[j],distance=Math.abs(radii[j]-front);
     const wave=Math.exp(-distance*distance/(2*.075*.075))*envelope;
     if(wave<.035)continue;
     const a=cloud.alpha[i]*opacity*wave*.32;
-    ctx.fillStyle=`rgba(${cloud.r[i]},${cloud.g[i]},${cloud.b[i]},${a*.08})`;
+    ctx.fillStyle=cloud.colorStyles[i];ctx.globalAlpha=a*.08;
     ctx.beginPath();ctx.arc(xAt(cloud.x[i]),yAt(cloud.y[i]),1.55,0,TAU);ctx.fill();
-    ctx.fillStyle=`rgba(${cloud.r[i]},${cloud.g[i]},${cloud.b[i]},${a})`;
+    ctx.globalAlpha=a;
     ctx.beginPath();ctx.arc(xAt(cloud.x[i]),yAt(cloud.y[i]),1.05,0,TAU);ctx.fill();
   }
 }

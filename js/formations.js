@@ -11,6 +11,20 @@ function seeded(seed) {
   };
 }
 
+function makeColorStyles(r, g, b, count) {
+  const styles = new Array(count), byColor = new Map();
+  for (let i = 0; i < count; i++) {
+    const key = (r[i] << 16) | (g[i] << 8) | b[i];
+    let style = byColor.get(key);
+    if (style === undefined) {
+      style = `rgb(${r[i]},${g[i]},${b[i]})`;
+      byColor.set(key, style);
+    }
+    styles[i] = style;
+  }
+  return styles;
+}
+
 function makeCloud(points, width, height, seed, source, bounds = null) {
   const n = points.length;
   if (!bounds && n) {
@@ -32,7 +46,8 @@ function makeCloud(points, width, height, seed, source, bounds = null) {
     r[i] = p.r; g[i] = p.g; b[i] = p.b;
     alpha[i] = p.alpha; phase[i] = random() * TAU; amplitude[i] = .28 + random() * .92; drawScale[i]=1;
   }
-  return { count:n, x,y,sourceX,sourceY,r,g,b,alpha,phase,amplitude,drawX,drawY,drawA,drawScale,prevX,prevY,hasPrev:false,source,aspect:bounds.width/bounds.height };
+  const colorStyles=makeColorStyles(r,g,b,n);
+  return { count:n, x,y,sourceX,sourceY,r,g,b,colorStyles,alpha,phase,amplitude,drawX,drawY,drawA,drawScale,prevX,prevY,hasPrev:false,source,aspect:bounds.width/bounds.height };
 }
 
 function makeSquareCloud(points, width, height, seed, source, bounds, fill = .78) {
@@ -52,7 +67,8 @@ function makeSquareCloud(points, width, height, seed, source, bounds, fill = .78
     r[i] = p.r; g[i] = p.g; b[i] = p.b;
     alpha[i] = p.alpha; phase[i] = random() * TAU; amplitude[i] = .28 + random() * .92; drawScale[i] = 1;
   }
-  return { count:n, x,y,sourceX,sourceY,r,g,b,alpha,phase,amplitude,drawX,drawY,drawA,drawScale,prevX,prevY,hasPrev:false,source,aspect:1 };
+  const colorStyles=makeColorStyles(r,g,b,n);
+  return { count:n, x,y,sourceX,sourceY,r,g,b,colorStyles,alpha,phase,amplitude,drawX,drawY,drawA,drawScale,prevX,prevY,hasPrev:false,source,aspect:1 };
 }
 
 export async function imageToParticles(url, { limit = 1500, alphaMin = 28, maxSide = 1320, spacing = 2, seed = 1, nearBlackCutoff = null, detailSampling = false, detailCellSize = 4, coverageGamma = 1, pointDetection = false, peakThreshold = 70, minDistance = 3.4, detailRegion = null, detailMinDistance = 1.8, normalizeSquare = false, squareFill = .78, colorGain = 1, deterministicGrid = false, gridSpacing = 6 } = {}) {
@@ -302,7 +318,7 @@ export async function imageToParticles(url, { limit = 1500, alphaMin = 28, maxSi
 export function rasterizeStableCloud(cloud, size = 1254) {
   const canvas=document.createElement('canvas');canvas.width=size;canvas.height=size;
   const ctx=canvas.getContext('2d',{alpha:true});ctx.clearRect(0,0,size,size);ctx.globalCompositeOperation='lighter';
-  const leftNote=[],rightNote=[],building=[],buildingText=[],twinkle=[],leftFirework=[],rightFirework=[],centreHeadMask=new Uint8Array(cloud.count),centreHeadPoints=[];
+  const leftNote=[],rightNote=[],building=[],buildingText=[],twinkle=[],leftFirework=[],rightFirework=[],leftFireworkRadius=[],rightFireworkRadius=[],centreHeadMask=new Uint8Array(cloud.count),centreHeadPoints=[];
   for(let i=0;i<cloud.count;i++){
     const nx=cloud.x[i],ny=cloud.y[i],x=(nx+.5)*size,y=(ny+.5)*size,a=cloud.alpha[i];
     const left=nx>-.42&&nx<-.30&&ny>-.275&&ny<-.125;
@@ -310,7 +326,8 @@ export function rasterizeStableCloud(cloud, size = 1254) {
     if(left)leftNote.push(i);if(right)rightNote.push(i);
     const leftBurst=((nx+.305)/.18)**2+((ny+.365)/.19)**2<=1;
     const rightBurst=((nx-.335)/.18)**2+((ny+.345)/.19)**2<=1;
-    if(leftBurst)leftFirework.push(i);if(rightBurst)rightFirework.push(i);
+    if(leftBurst){leftFirework.push(i);leftFireworkRadius.push(Math.hypot((nx+.305)/.145,(ny+.365)/.155));}
+    if(rightBurst){rightFirework.push(i);rightFireworkRadius.push(Math.hypot((nx-.335)/.145,(ny+.345)/.155));}
     // Source bounds isolate the glyphs without classifying the tower frame as text.
     const textPoint=cloud.sourceX[i]>=575&&cloud.sourceX[i]<=685&&cloud.sourceY[i]>=243&&cloud.sourceY[i]<=272;
     if(nx>-.105&&nx<.105&&ny>-.49&&ny<-.27&&!textPoint)building.push(i);
@@ -329,7 +346,7 @@ export function rasterizeStableCloud(cloud, size = 1254) {
     ctx.globalAlpha=a*(firework ? .94 : 1);
     ctx.beginPath();ctx.arc(x,y,1.5,0,TAU);ctx.fill();
   }
-  cloud.finalDetails={leftNote,rightNote,building,buildingText,twinkle,leftFirework,rightFirework,centreHeadMask,centreHeadPoints};
+  cloud.finalDetails={leftNote,rightNote,building,buildingText,twinkle,leftFirework,rightFirework,leftFireworkRadius,rightFireworkRadius,centreHeadMask,centreHeadPoints};
   ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';return canvas;
 }
 
